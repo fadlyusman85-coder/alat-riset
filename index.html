@@ -28,6 +28,10 @@
     color: var(--ink);
     line-height: 1.6;
   }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
   header {
     background: var(--navy);
     color: var(--white);
@@ -70,6 +74,7 @@
     outline-offset: 2px;
   }
   .hint { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+  .padanan { color: var(--navy-2); font-weight: 600; min-height: 1.4em; }
   .error { color: var(--err); font-size: .9rem; margin-top: 6px; min-height: 1.2em; }
 
   /* Pilihan mode */
@@ -86,7 +91,7 @@
   .opt b { display: block; color: var(--navy); }
   .opt small { display: block; color: var(--muted); font-size: .88rem; }
 
-  .cochran-box {
+  .cochran-box, .kustom-box {
     background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
     padding: 4px 16px 16px; margin-top: 14px;
   }
@@ -121,7 +126,7 @@
   .btn-copy:hover { background: var(--tint); }
   .btn-copy.done { background: var(--blue); color: var(--white); }
   .steps { margin-top: 18px; }
-  .steps h3, .assumptions h3 { color: var(--navy); font-size: 1rem; margin-bottom: 8px; }
+  .steps h3, .assumptions h3, .sens h3 { color: var(--navy); font-size: 1rem; margin-bottom: 8px; }
   .steps ol { padding-left: 1.3rem; }
   .steps li { margin-bottom: 10px; }
   code, .formula {
@@ -135,16 +140,31 @@
   .note { margin-top: 14px; font-size: .88rem; color: var(--muted); }
   .note.warn { color: var(--err); }
 
-  /* Tabel perbandingan */
+  /* Tabel */
   .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
   table { width: 100%; border-collapse: collapse; min-width: 440px; }
+  table.wide { min-width: 640px; }
   caption { text-align: left; font-weight: 600; color: var(--navy); padding: 12px 14px; }
   th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; font-size: .95rem; }
   thead th { background: var(--navy); color: var(--white); border-top: 0; font-weight: 600; }
   tbody th { color: var(--navy-2); font-weight: 600; }
+  th small, td small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
   td.num { font-family: Georgia, serif; font-size: 1.4rem; color: var(--navy); white-space: nowrap; }
-  td.num small { display: block; font-family: "Segoe UI", system-ui, sans-serif; font-size: .78rem; color: var(--muted); }
+  td.num small { font-family: "Segoe UI", system-ui, sans-serif; font-size: .78rem; color: var(--muted); }
   .diff { margin-top: 12px; padding: 12px 14px; background: var(--tint); border-left: 4px solid var(--blue); border-radius: 6px; }
+
+  /* Tabel sensitivitas */
+  .sens { margin-top: 22px; }
+  .sens table td { font-size: 1rem; white-space: nowrap; }
+  .sens tr.klik { cursor: pointer; }
+  .sens tr.klik:hover { background: #f5f8fd; }
+  .sens tr.row-aktif { background: var(--tint); box-shadow: inset 4px 0 0 var(--blue); }
+  .btn-apply {
+    padding: 6px 14px; font-size: .85rem;
+    background: var(--white); color: var(--navy); border: 1.5px solid var(--blue);
+  }
+  .btn-apply:hover { background: var(--tint); }
+  .btn-apply[aria-pressed="true"] { background: var(--blue); color: var(--white); }
 
   .assumptions { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
   .assumptions dl { margin-top: 10px; }
@@ -169,7 +189,7 @@
 <header>
   <div class="wrap">
     <h1>Alat Bantu Akademik</h1>
-    <p>Hitung jumlah sampel penelitian dengan rumus Slovin, atau bandingkan dengan rumus Cochran, lengkap dengan langkah perhitungannya.</p>
+    <p>Hitung jumlah sampel penelitian dengan rumus Slovin, atau bandingkan dengan rumus Cochran, lengkap dengan langkah perhitungan dan tabel sensitivitas margin of error.</p>
   </div>
 </header>
 
@@ -177,7 +197,7 @@
   <!-- BAGIAN 1: KALKULATOR -->
   <section aria-labelledby="judul-slovin">
     <h2 id="judul-slovin">Kalkulator Sampel Penelitian</h2>
-    <p class="sub">Pilih mode, masukkan jumlah populasi, lalu pilih margin of error.</p>
+    <p class="sub">Pilih mode, masukkan jumlah populasi, lalu pilih margin of error (preset atau kustom).</p>
 
     <fieldset class="modes">
       <legend>Mode perhitungan</legend>
@@ -196,10 +216,18 @@
 
     <label for="moe">Margin of error (e)</label>
     <select id="moe">
-      <option value="0.01">1% (tingkat ketelitian sangat tinggi)</option>
-      <option value="0.05" selected>5% (paling umum dipakai)</option>
-      <option value="0.10">10% (populasi besar, sumber daya terbatas)</option>
+      <option value="0.01">1% (0,01) – tingkat ketelitian sangat tinggi</option>
+      <option value="0.05" selected>5% (0,05) – paling umum dipakai</option>
+      <option value="0.10">10% (0,10) – populasi besar, sumber daya terbatas</option>
+      <option value="kustom">Kustom (e)</option>
     </select>
+
+    <div class="kustom-box" id="kustom-box" hidden>
+      <label for="moe-kustom">Margin of error kustom (e)</label>
+      <input id="moe-kustom" type="number" inputmode="decimal" min="0.001" max="0.5" step="0.001" placeholder="Contoh: 0.03 atau 0.07" aria-describedby="hint-e padanan">
+      <p class="hint" id="hint-e">Isi angka desimal 0,001 sampai 0,50.</p>
+      <p class="hint padanan" id="padanan" aria-live="polite"></p>
+    </div>
 
     <div class="cochran-box" id="cochran-box" hidden>
       <label for="kepercayaan">Tingkat kepercayaan (1 − α)</label>
@@ -235,6 +263,8 @@
 
       <button class="btn-copy" type="button">Salin Teks untuk Bab Metodologi (Word)</button>
 
+      <div class="sens" id="sens-1"></div>
+
       <div class="steps">
         <h3>Langkah perhitungan</h3>
         <ol id="steps-1"></ol>
@@ -258,6 +288,8 @@
       <p class="note warn" id="peringatan" hidden></p>
 
       <button class="btn-copy" type="button">Salin Teks untuk Bab Metodologi (Word)</button>
+
+      <div class="sens" id="sens-2"></div>
 
       <div class="steps">
         <h3>Langkah perhitungan Slovin</h3>
@@ -306,6 +338,11 @@
   var fmt = new Intl.NumberFormat("id-ID");
   var fmtDec = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 4 });
   var fmtLong = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 6 });
+  var fmtPct = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 3 });
+  var fmtRasio = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
+
+  var E_MIN = 0.001, E_MAX = 0.5;
+  var E_ACUAN = [0.01, 0.03, 0.05, 0.07, 0.10];
 
   var teksMetodologi = "";
   var timerSalin = null;
@@ -363,14 +400,65 @@
     var r = Math.ceil(x - 1e-9);
     return typeof maks === "number" ? Math.min(r, maks) : r;
   }
+  function sama(a, b) { return Math.abs(a - b) < 1e-9; }
+  function persenTeks(e) { return fmtPct.format(Math.round(e * 1e5) / 1e3); }
   function modeAktif() { return document.querySelector('input[name="mode"]:checked').value; }
   function sembunyikanHasil() {
     $("result").classList.remove("show");
     $("result2").classList.remove("show");
   }
+  function adaHasil() {
+    return $("result").classList.contains("show") || $("result2").classList.contains("show");
+  }
+
+  /* ---------- Margin of error: preset + kustom ---------- */
+  function cocokPreset(e) {
+    var opts = $("moe").options;
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].value !== "kustom" && sama(Number(opts[i].value), e)) return opts[i].value;
+    }
+    return null;
+  }
+
+  function tampilKustom(tampil) { $("kustom-box").hidden = !tampil; }
+
+  function perbaruiPadanan() {
+    var raw = $("moe-kustom").value;
+    var e = Number(raw);
+    if (raw === "" || isNaN(e)) { $("padanan").textContent = ""; return; }
+    $("padanan").textContent = "e = " + fmtLong.format(e) + " setara dengan " + persenTeks(e) + "%";
+  }
+
+  function setE(e) {
+    var preset = cocokPreset(e);
+    if (preset !== null) {
+      $("moe").value = preset;
+      tampilKustom(false);
+      $("moe-kustom").value = "";
+      $("padanan").textContent = "";
+    } else {
+      $("moe").value = "kustom";
+      tampilKustom(true);
+      $("moe-kustom").value = String(e);
+      perbaruiPadanan();
+    }
+  }
+
+  function ambilE() {
+    var sel = $("moe").value;
+    if (sel !== "kustom") return { e: Number(sel) };
+    var raw = $("moe-kustom").value;
+    if (raw === "") return { err: "Masukkan nilai margin of error (e) kustom, contoh 0,03 atau 0,07." };
+    var e = Number(raw);
+    if (isNaN(e) || e < E_MIN - 1e-12 || e > E_MAX + 1e-12) {
+      return { err: "Margin of error (e) harus berupa angka antara 0,001 dan 0,50." };
+    }
+    return { e: e };
+  }
 
   /* ---------- Langkah Slovin (dipakai kedua mode) ---------- */
-  function langkahSlovin(N, e, persen) {
+  function langkahSlovin(N, e) {
+    var ptxt = persenTeks(e);
     var e2 = e * e;
     var penyebut = 1 + N * e2;
     var n = N / penyebut;
@@ -378,16 +466,57 @@
     return {
       n: n,
       nBulat: nBulat,
-      persen: persen,
       langkah: [
         'Rumus Slovin: <span class="formula">n = N / (1 + N × e²)</span>',
-        "Diketahui: N = <b>" + fmt.format(N) + "</b> dan e = <b>" + persen + "%</b> = <b>" + fmtDec.format(e) + "</b>",
-        "Kuadratkan e: e² = " + fmtDec.format(e) + " × " + fmtDec.format(e) + " = <code>" + fmtDec.format(e2) + "</code>",
-        "Hitung penyebut: 1 + (" + fmt.format(N) + " × " + fmtDec.format(e2) + ") = 1 + " + fmtDec.format(N * e2) + " = <code>" + fmtDec.format(penyebut) + "</code>",
-        "Bagi: n = " + fmt.format(N) + " / " + fmtDec.format(penyebut) + " = <code>" + fmtDec.format(n) + "</code>",
+        "Diketahui: N = <b>" + fmt.format(N) + "</b> dan e = <b>" + ptxt + "%</b> = <b>" + fmtLong.format(e) + "</b>",
+        "Kuadratkan e: e² = " + fmtLong.format(e) + " × " + fmtLong.format(e) + " = <code>" + fmtLong.format(e2) + "</code>",
+        "Hitung penyebut: 1 + (" + fmt.format(N) + " × " + fmtLong.format(e2) + ") = 1 + " + fmtLong.format(N * e2) + " = <code>" + fmtLong.format(penyebut) + "</code>",
+        "Bagi: n = " + fmt.format(N) + " / " + fmtLong.format(penyebut) + " = <code>" + fmtDec.format(n) + "</code>",
         "Bulatkan ke atas: n = <b>" + fmt.format(nBulat) + "</b> responden"
       ]
     };
+  }
+
+  /* ---------- Tabel sensitivitas ---------- */
+  function tabelSensitivitas(N, eAktif, cfg) {
+    var daftar = E_ACUAN.slice();
+    var adaDiAcuan = E_ACUAN.some(function (r) { return sama(r, eAktif); });
+    if (!adaDiAcuan) daftar.push(eAktif);
+    daftar.sort(function (a, b) { return a - b; });
+
+    var h = '<h3>Tabel Sensitivitas untuk N = ' + fmt.format(N) + '</h3>' +
+      '<p class="hint" style="margin:0 0 10px">Klik baris atau tombol Terapkan untuk memakai nilai e tersebut pada kalkulator, hasil, dan teks salin.</p>' +
+      '<div class="tbl-wrap"><table class="' + (cfg ? "wide" : "") + '">' +
+      '<caption class="sr-only">Sensitivitas jumlah sampel terhadap margin of error untuk N = ' + fmt.format(N) + '</caption>' +
+      '<thead><tr><th scope="col">Margin of error (e)</th><th scope="col">n Slovin</th><th scope="col">n / N</th>';
+    if (cfg) {
+      h += '<th scope="col">n Cochran (n₀)</th>';
+      if (cfg.pakaiFpc) h += '<th scope="col">n Cochran + FPC</th>';
+    }
+    h += '<th scope="col">Aksi</th></tr></thead><tbody>';
+
+    daftar.forEach(function (r) {
+      var aktif = sama(r, eAktif);
+      var n = bulatAtas(N / (1 + N * r * r), N);
+      var rasio = (n / N) * 100;
+      h += '<tr class="klik' + (aktif ? " row-aktif" : "") + '" data-e="' + String(r) + '"' + (aktif ? ' aria-current="true"' : "") + '>' +
+        '<th scope="row">' + persenTeks(r) + '%<small>e = ' + fmtLong.format(r) + '</small></th>' +
+        '<td>' + fmt.format(n) + '</td>' +
+        '<td>' + fmtRasio.format(rasio) + '%</td>';
+      if (cfg) {
+        var n0 = bulatAtas((cfg.z2 * cfg.varians) / (r * r));
+        h += '<td>' + fmt.format(n0) + '</td>';
+        if (cfg.pakaiFpc) {
+          var nf = bulatAtas(n0 / (1 + (n0 - 1) / N), N);
+          h += '<td>' + fmt.format(nf) + '</td>';
+        }
+      }
+      h += '<td><button type="button" class="btn-apply" aria-pressed="' + (aktif ? "true" : "false") +
+        '" aria-label="Pakai e = ' + persenTeks(r) + ' persen">' + (aktif ? "Aktif" : "Terapkan") + '</button></td></tr>';
+    });
+
+    h += '</tbody></table></div>';
+    return h;
   }
 
   /* ---------- Hitung ---------- */
@@ -396,8 +525,6 @@
     err.textContent = "";
 
     var N = Number($("populasi").value);
-    var e = Number($("moe").value);
-    var persen = Math.round(e * 100);
     var mode = modeAktif();
 
     if (!$("populasi").value || !Number.isInteger(N) || N < 1) {
@@ -405,23 +532,27 @@
       err.textContent = "Masukkan jumlah populasi berupa bilangan bulat positif.";
       return;
     }
-    if (!(e > 0)) {
+
+    var ee = ambilE();
+    if (ee.err) {
       sembunyikanHasil();
-      err.textContent = "Margin of error (e) harus lebih besar dari 0.";
+      err.textContent = ee.err;
       return;
     }
-
-    var s = langkahSlovin(N, e, persen);
+    var e = ee.e;
+    var ptxt = persenTeks(e);
+    var s = langkahSlovin(N, e);
 
     /* ----- Mode 1: Slovin ----- */
     if (mode === "slovin") {
       teksMetodologi = "Berdasarkan rumus Slovin dengan jumlah populasi (N) sebesar " + fmt.format(N) +
-        " dan tingkat kesalahan (margin of error) sebesar " + persen + "%, maka diperoleh jumlah sampel minimal sebanyak " +
+        " dan tingkat kesalahan (margin of error) sebesar " + ptxt + "%, maka diperoleh jumlah sampel minimal sebanyak " +
         fmt.format(s.nBulat) + " responden (dibulatkan dari " + fmtDec.format(s.n) + ").";
       resetTombolSalin();
 
       $("hasil-n").textContent = fmt.format(s.nBulat);
       isiList("steps-1", s.langkah);
+      $("sens-1").innerHTML = tabelSensitivitas(N, e, null);
       sembunyikanHasil();
       $("result").classList.add("show");
       return;
@@ -461,10 +592,10 @@
 
     // Tabel perbandingan
     var baris = "";
-    baris += '<tr><th scope="row">Slovin</th><td>N = ' + fmt.format(N) + "; e = " + persen + '%</td><td class="num">' +
+    baris += '<tr><th scope="row">Slovin</th><td>N = ' + fmt.format(N) + "; e = " + ptxt + '%</td><td class="num">' +
       fmt.format(s.nBulat) + "<small>dari " + fmtDec.format(s.n) + "</small></td></tr>";
     baris += '<tr><th scope="row">Cochran dasar (n₀)</th><td>Z = ' + fmtDec.format(Z) + " (" + level + "%); p = " +
-      fmtDec.format(p) + "; e = " + persen + '%</td><td class="num">' + fmt.format(n0) + "<small>dari " + fmtDec.format(n0Raw) + "</small></td></tr>";
+      fmtDec.format(p) + "; e = " + ptxt + '%</td><td class="num">' + fmt.format(n0) + "<small>dari " + fmtDec.format(n0Raw) + "</small></td></tr>";
     if (pakaiFpc) {
       baris += '<tr><th scope="row">Cochran + FPC</th><td>n₀ = ' + fmt.format(n0) + "; N = " + fmt.format(N) +
         '</td><td class="num">' + fmt.format(nf) + "<small>dari " + fmtDec.format(nfRaw) + "</small></td></tr>";
@@ -497,12 +628,12 @@
     isiList("steps-cochran", [
       'Rumus Cochran: <span class="formula">n₀ = (Z² × p × (1 − p)) / e²</span>',
       "Diketahui: Z = <b>" + fmtDec.format(Z) + "</b> (tingkat kepercayaan " + level + "%), p = <b>" + fmtDec.format(p) +
-        "</b>, e = <b>" + persen + "%</b> = <b>" + fmtDec.format(e) + "</b>",
+        "</b>, e = <b>" + ptxt + "%</b> = <b>" + fmtLong.format(e) + "</b>",
       "Kuadratkan Z: Z² = " + fmtDec.format(Z) + " × " + fmtDec.format(Z) + " = <code>" + fmtLong.format(z2) + "</code>",
       "Hitung varians: p × (1 − p) = " + fmtDec.format(p) + " × " + fmtDec.format(1 - p) + " = <code>" + fmtLong.format(varians) + "</code>",
       "Hitung pembilang: Z² × p × (1 − p) = " + fmtLong.format(z2) + " × " + fmtLong.format(varians) + " = <code>" + fmtLong.format(pembilang) + "</code>",
-      "Kuadratkan e: e² = " + fmtDec.format(e) + " × " + fmtDec.format(e) + " = <code>" + fmtDec.format(e2) + "</code>",
-      "Bagi: n₀ = " + fmtLong.format(pembilang) + " / " + fmtDec.format(e2) + " = <code>" + fmtDec.format(n0Raw) + "</code>",
+      "Kuadratkan e: e² = " + fmtLong.format(e) + " × " + fmtLong.format(e) + " = <code>" + fmtLong.format(e2) + "</code>",
+      "Bagi: n₀ = " + fmtLong.format(pembilang) + " / " + fmtLong.format(e2) + " = <code>" + fmtDec.format(n0Raw) + "</code>",
       "Bulatkan ke atas: n₀ = <b>" + fmt.format(n0) + "</b> responden"
     ]);
 
@@ -521,13 +652,15 @@
       $("steps-fpc").innerHTML = "";
     }
 
+    $("sens-2").innerHTML = tabelSensitivitas(N, e, { z2: z2, varians: varians, pakaiFpc: pakaiFpc });
+
     // Teks metodologi mode perbandingan
     var teks = "Penentuan ukuran sampel dilakukan dengan membandingkan rumus Slovin dan rumus Cochran. " +
       "Berdasarkan rumus Slovin dengan jumlah populasi (N) sebesar " + fmt.format(N) +
-      " dan tingkat kesalahan (margin of error) sebesar " + persen + "%, diperoleh jumlah sampel minimal sebanyak " +
+      " dan tingkat kesalahan (margin of error) sebesar " + ptxt + "%, diperoleh jumlah sampel minimal sebanyak " +
       fmt.format(s.nBulat) + " responden (dibulatkan dari " + fmtDec.format(s.n) + "). " +
       "Berdasarkan rumus Cochran dengan tingkat kepercayaan " + level + "% (Z = " + fmtDec.format(Z) +
-      "), proporsi populasi (p) sebesar " + fmtDec.format(p) + ", dan tingkat kesalahan sebesar " + persen +
+      "), proporsi populasi (p) sebesar " + fmtDec.format(p) + ", dan tingkat kesalahan sebesar " + ptxt +
       "%, diperoleh jumlah sampel awal (n₀) sebanyak " + fmt.format(n0) + " responden (dibulatkan dari " + fmtDec.format(n0Raw) + ")";
     if (pakaiFpc) {
       teks += ". Setelah dikoreksi dengan koreksi populasi hingga (finite population correction) untuk populasi sebesar " +
@@ -544,20 +677,64 @@
     $("result2").classList.add("show");
   }
 
+  /* ---------- Terapkan e dari tabel sensitivitas ---------- */
+  function terapkanE(e) {
+    setE(e);
+    hitung();
+    var wadah = modeAktif() === "slovin" ? $("sens-1") : $("sens-2");
+    var tombol = wadah.querySelector('button[aria-pressed="true"]');
+    if (tombol) tombol.focus();
+  }
+
+  ["sens-1", "sens-2"].forEach(function (id) {
+    $(id).addEventListener("click", function (ev) {
+      var tr = ev.target.closest("tr[data-e]");
+      if (!tr) return;
+      terapkanE(Number(tr.getAttribute("data-e")));
+    });
+  });
+
   /* ---------- Event ---------- */
   $("hitung").addEventListener("click", hitung);
   tombolSalin.forEach(function (b) {
     b.addEventListener("click", function () { salin(b); });
   });
-  $("populasi").addEventListener("keydown", function (ev) { if (ev.key === "Enter") hitung(); });
-  $("proporsi").addEventListener("keydown", function (ev) { if (ev.key === "Enter") hitung(); });
+  ["populasi", "proporsi", "moe-kustom"].forEach(function (id) {
+    $(id).addEventListener("keydown", function (ev) { if (ev.key === "Enter") hitung(); });
+  });
 
-  function adaHasil() {
-    return $("result").classList.contains("show") || $("result2").classList.contains("show");
-  }
   function hitungUlangBilaAda() { if (adaHasil()) hitung(); }
 
-  $("moe").addEventListener("change", hitungUlangBilaAda);
+  // Dropdown preset / kustom
+  $("moe").addEventListener("change", function () {
+    $("error").textContent = "";
+    if ($("moe").value === "kustom") {
+      tampilKustom(true);
+      perbaruiPadanan();
+      if ($("moe-kustom").value === "") {
+        sembunyikanHasil();
+        $("moe-kustom").focus();
+      } else {
+        hitungUlangBilaAda();
+      }
+    } else {
+      tampilKustom(false);
+      $("moe-kustom").value = "";
+      $("padanan").textContent = "";
+      hitungUlangBilaAda();
+    }
+  });
+
+  // Input kustom: tampilkan padanan persen dan sinkronkan dropdown preset
+  $("moe-kustom").addEventListener("input", function () {
+    perbaruiPadanan();
+    var raw = $("moe-kustom").value;
+    var e = Number(raw);
+    var preset = (raw !== "" && !isNaN(e)) ? cocokPreset(e) : null;
+    $("moe").value = preset !== null ? preset : "kustom";
+  });
+  $("moe-kustom").addEventListener("change", hitungUlangBilaAda);
+
   $("kepercayaan").addEventListener("change", hitungUlangBilaAda);
   $("fpc").addEventListener("change", hitungUlangBilaAda);
   $("proporsi").addEventListener("change", hitungUlangBilaAda);
@@ -573,6 +750,9 @@
   $("reset").addEventListener("click", function () {
     $("populasi").value = "";
     $("moe").value = "0.05";
+    tampilKustom(false);
+    $("moe-kustom").value = "";
+    $("padanan").textContent = "";
     $("kepercayaan").value = "1.96";
     $("proporsi").value = "0.5";
     $("fpc").checked = true;
