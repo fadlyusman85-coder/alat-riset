@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alat Bantu Akademik – Kalkulator Sampel Slovin</title>
+<style>
+  :root {
+    --navy: #0b2545;
+    --navy-2: #13315c;
+    --blue: #1d4e89;
+    --ink: #1b2430;
+    --muted: #5b6676;
+    --line: #d9e0ea;
+    --bg: #f3f6fb;
+    --white: #ffffff;
+    --wa: #1faa59;
+    --wa-dark: #178a47;
+    --err: #b3261e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 36px 20px 64px;
+    border-bottom: 4px solid var(--blue);
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header h1 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.5rem, 5vw, 2.1rem); line-height: 1.25; }
+  header p { margin-top: 10px; color: #c9d6ea; max-width: 56ch; }
+
+  main { max-width: 760px; margin: -40px auto 40px; padding: 0 16px; }
+  section {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 24px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 6px 20px rgba(11, 37, 69, .07);
+  }
+  h2 { font-family: Georgia, "Times New Roman", serif; color: var(--navy); font-size: 1.3rem; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: .95rem; margin-bottom: 18px; }
+
+  label { display: block; font-weight: 600; color: var(--navy-2); margin: 14px 0 6px; font-size: .95rem; }
+  input, select {
+    width: 100%;
+    font: inherit;
+    padding: 12px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+  }
+  input:focus, select:focus, button:focus-visible, a.btn-wa:focus-visible {
+    outline: 3px solid #8db4e8;
+    outline-offset: 1px;
+    border-color: var(--blue);
+  }
+  .error { color: var(--err); font-size: .9rem; margin-top: 6px; min-height: 1.2em; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer;
+    padding: 12px 22px; border-radius: 8px; border: 1.5px solid var(--navy);
+  }
+  .btn-primary { background: var(--navy); color: var(--white); flex: 1 1 160px; }
+  .btn-primary:hover { background: var(--navy-2); }
+  .btn-ghost { background: var(--white); color: var(--navy); }
+  .btn-ghost:hover { background: var(--bg); }
+
+  #result { display: none; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
+  #result.show { display: block; }
+  .answer {
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .answer small { color: #c9d6ea; display: block; }
+  .answer strong { font-family: Georgia, serif; font-size: 2.4rem; line-height: 1.2; }
+  .steps { margin-top: 18px; }
+  .steps h3 { color: var(--navy); font-size: 1rem; margin-bottom: 8px; }
+  .steps ol { padding-left: 1.3rem; }
+  .steps li { margin-bottom: 10px; }
+  code, .formula {
+    font-family: "Cambria Math", Georgia, serif;
+    background: #eaf0f9;
+    padding: 2px 8px;
+    border-radius: 5px;
+    display: inline-block;
+    word-break: break-word;
+  }
+  .note { margin-top: 14px; font-size: .88rem; color: var(--muted); }
+
+  .service { border-left: 5px solid var(--blue); }
+  .service p { margin: 8px 0 18px; max-width: 60ch; }
+  a.btn-wa {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--wa); color: var(--white); text-decoration: none; font-weight: 700;
+    padding: 14px 26px; border-radius: 8px; width: 100%;
+  }
+  a.btn-wa:hover { background: var(--wa-dark); }
+  @media (min-width: 560px) { a.btn-wa { width: auto; } section { padding: 28px 28px; } }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 16px 32px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Alat Bantu Akademik</h1>
+    <p>Hitung jumlah sampel penelitian dengan rumus Slovin, lengkap dengan langkah perhitungannya.</p>
+  </div>
+</header>
+
+<main>
+  <!-- BAGIAN 1: KALKULATOR SLOVIN -->
+  <section aria-labelledby="judul-slovin">
+    <h2 id="judul-slovin">Kalkulator Sampel Penelitian (Rumus Slovin)</h2>
+    <p class="sub">Masukkan jumlah populasi dan pilih margin of error.</p>
+
+    <label for="populasi">Jumlah populasi (N)</label>
+    <input id="populasi" type="number" inputmode="numeric" min="1" step="1" placeholder="Contoh: 500">
+
+    <label for="moe">Margin of error (e)</label>
+    <select id="moe">
+      <option value="0.01">1% (tingkat ketelitian sangat tinggi)</option>
+      <option value="0.05" selected>5% (paling umum dipakai)</option>
+      <option value="0.10">10% (populasi besar, sumber daya terbatas)</option>
+    </select>
+
+    <p class="error" id="error" role="alert"></p>
+
+    <div class="actions">
+      <button class="btn-primary" id="hitung" type="button">Hitung sampel</button>
+      <button class="btn-ghost" id="reset" type="button">Reset</button>
+    </div>
+
+    <div id="result" aria-live="polite">
+      <div class="answer">
+        <small>Jumlah sampel minimal (n)</small>
+        <strong id="hasil-n">0</strong> <span>responden</span>
+      </div>
+
+      <div class="steps">
+        <h3>Langkah perhitungan</h3>
+        <ol>
+          <li>Rumus Slovin: <span class="formula">n = N / (1 + N × e²)</span></li>
+          <li id="langkah-data"></li>
+          <li id="langkah-kuadrat"></li>
+          <li id="langkah-penyebut"></li>
+          <li id="langkah-bagi"></li>
+          <li id="langkah-bulat"></li>
+        </ol>
+      </div>
+      <p class="note">Hasil dibulatkan ke atas agar jumlah sampel tidak kurang dari yang dibutuhkan. Rumus Slovin sesuai untuk populasi yang diketahui jumlahnya dan relatif homogen; sesuaikan dengan ketentuan metodologi di kampus Anda.</p>
+    </div>
+  </section>
+
+  <!-- BAGIAN 2: LAYANAN & PORTOFOLIO -->
+  <section class="service" aria-labelledby="judul-layanan">
+    <h2 id="judul-layanan">Layanan &amp; Portofolio Mini</h2>
+    <p>Butuh alat bantu riset khusus, pembersihan data, atau halaman portofolio akademik? Hubungi via WhatsApp.</p>
+    <!-- Ganti dengan nomor Anda, contoh: https://wa.me/6281234567890?text=Halo%2C%20saya%20butuh%20bantuan%20riset -->
+    <a class="btn-wa" href="https://wa.me" target="_blank" rel="noopener noreferrer">Hubungi via WhatsApp</a>
+  </section>
+</main>
+
+<footer>Alat bantu akademik · Rumus Slovin</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = new Intl.NumberFormat("id-ID");
+  var fmtDec = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 4 });
+
+  function hitung() {
+    var N = Number($("populasi").value);
+    var e = Number($("moe").value);
+    var err = $("error");
+    err.textContent = "";
+
+    if (!$("populasi").value || !Number.isInteger(N) || N < 1) {
+      $("result").classList.remove("show");
+      err.textContent = "Masukkan jumlah populasi berupa bilangan bulat positif.";
+      return;
+    }
+
+    var e2 = e * e;
+    var penyebut = 1 + N * e2;
+    var n = N / penyebut;
+    var nBulat = Math.min(Math.ceil(n - 1e-9), N);
+    var persen = Math.round(e * 100);
+
+    $("hasil-n").textContent = fmt.format(nBulat);
+    $("langkah-data").innerHTML = "Diketahui: N = <b>" + fmt.format(N) + "</b> dan e = <b>" + persen + "%</b> = <b>" + e + "</b>";
+    $("langkah-kuadrat").innerHTML = "Kuadratkan e: e² = " + e + " × " + e + " = <code>" + fmtDec.format(e2) + "</code>";
+    $("langkah-penyebut").innerHTML = "Hitung penyebut: 1 + (" + fmt.format(N) + " × " + fmtDec.format(e2) + ") = 1 + " + fmtDec.format(N * e2) + " = <code>" + fmtDec.format(penyebut) + "</code>";
+    $("langkah-bagi").innerHTML = "Bagi: n = " + fmt.format(N) + " / " + fmtDec.format(penyebut) + " = <code>" + fmtDec.format(n) + "</code>";
+    $("langkah-bulat").innerHTML = "Bulatkan ke atas: n = <b>" + fmt.format(nBulat) + "</b> responden";
+    $("result").classList.add("show");
+  }
+
+  $("hitung").addEventListener("click", hitung);
+  $("populasi").addEventListener("keydown", function (ev) { if (ev.key === "Enter") hitung(); });
+  $("moe").addEventListener("change", function () { if ($("result").classList.contains("show")) hitung(); });
+  $("reset").addEventListener("click", function () {
+    $("populasi").value = "";
+    $("moe").value = "0.05";
+    $("error").textContent = "";
+    $("result").classList.remove("show");
+    $("populasi").focus();
+  });
+})();
+</script>
+</body>
+</html>
