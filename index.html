@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alat Bantu Akademik – Kalkulator Sampel Slovin</title>
+<title>Alat Bantu Akademik – Kalkulator Sampel Slovin &amp; Cochran</title>
 <style>
   :root {
     --navy: #0b2545;
@@ -13,12 +13,14 @@
     --muted: #5b6676;
     --line: #d9e0ea;
     --bg: #f3f6fb;
+    --tint: #eaf0f9;
     --white: #ffffff;
     --wa: #1faa59;
     --wa-dark: #178a47;
     --err: #b3261e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
   html { scroll-behavior: smooth; }
   body {
     font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -49,7 +51,7 @@
   .sub { color: var(--muted); font-size: .95rem; margin-bottom: 18px; }
 
   label { display: block; font-weight: 600; color: var(--navy-2); margin: 14px 0 6px; font-size: .95rem; }
-  input, select {
+  input[type="number"], select {
     width: 100%;
     font: inherit;
     padding: 12px 14px;
@@ -58,12 +60,39 @@
     background: var(--white);
     color: var(--ink);
   }
-  input:focus, select:focus, button:focus-visible, a.btn-wa:focus-visible {
+  input[type="number"]:focus, select:focus {
     outline: 3px solid #8db4e8;
     outline-offset: 1px;
     border-color: var(--blue);
   }
+  button:focus-visible, a.btn-wa:focus-visible, input[type="radio"]:focus-visible, input[type="checkbox"]:focus-visible {
+    outline: 3px solid #8db4e8;
+    outline-offset: 2px;
+  }
+  .hint { color: var(--muted); font-size: .88rem; margin-top: 6px; }
   .error { color: var(--err); font-size: .9rem; margin-top: 6px; min-height: 1.2em; }
+
+  /* Pilihan mode */
+  fieldset.modes { border: 0; margin-bottom: 4px; }
+  fieldset.modes legend { font-weight: 600; color: var(--navy-2); font-size: .95rem; margin-bottom: 8px; padding: 0; }
+  .opt {
+    display: flex; gap: 12px; align-items: flex-start;
+    border: 1.5px solid var(--line); border-radius: 8px;
+    padding: 12px 14px; margin: 0 0 8px; cursor: pointer;
+    font-weight: 400; color: var(--ink);
+  }
+  .opt:has(input:checked) { border-color: var(--blue); background: var(--tint); }
+  .opt input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--navy); flex: none; }
+  .opt b { display: block; color: var(--navy); }
+  .opt small { display: block; color: var(--muted); font-size: .88rem; }
+
+  .cochran-box {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 4px 16px 16px; margin-top: 14px;
+  }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; cursor: pointer; margin-top: 16px; }
+  .check input { width: 18px; height: 18px; margin-top: 4px; accent-color: var(--navy); flex: none; }
+
   .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
   button {
     font: inherit; font-weight: 600; cursor: pointer;
@@ -74,8 +103,8 @@
   .btn-ghost { background: var(--white); color: var(--navy); }
   .btn-ghost:hover { background: var(--bg); }
 
-  #result { display: none; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
-  #result.show { display: block; }
+  .result { display: none; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 20px; }
+  .result.show { display: block; }
   .answer {
     background: var(--navy);
     color: var(--white);
@@ -89,21 +118,38 @@
     background: var(--white); color: var(--navy);
     border: 2px solid var(--blue);
   }
-  .btn-copy:hover { background: #eaf0f9; }
+  .btn-copy:hover { background: var(--tint); }
   .btn-copy.done { background: var(--blue); color: var(--white); }
   .steps { margin-top: 18px; }
-  .steps h3 { color: var(--navy); font-size: 1rem; margin-bottom: 8px; }
+  .steps h3, .assumptions h3 { color: var(--navy); font-size: 1rem; margin-bottom: 8px; }
   .steps ol { padding-left: 1.3rem; }
   .steps li { margin-bottom: 10px; }
   code, .formula {
     font-family: "Cambria Math", Georgia, serif;
-    background: #eaf0f9;
+    background: var(--tint);
     padding: 2px 8px;
     border-radius: 5px;
     display: inline-block;
     word-break: break-word;
   }
   .note { margin-top: 14px; font-size: .88rem; color: var(--muted); }
+  .note.warn { color: var(--err); }
+
+  /* Tabel perbandingan */
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; min-width: 440px; }
+  caption { text-align: left; font-weight: 600; color: var(--navy); padding: 12px 14px; }
+  th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; font-size: .95rem; }
+  thead th { background: var(--navy); color: var(--white); border-top: 0; font-weight: 600; }
+  tbody th { color: var(--navy-2); font-weight: 600; }
+  td.num { font-family: Georgia, serif; font-size: 1.4rem; color: var(--navy); white-space: nowrap; }
+  td.num small { display: block; font-family: "Segoe UI", system-ui, sans-serif; font-size: .78rem; color: var(--muted); }
+  .diff { margin-top: 12px; padding: 12px 14px; background: var(--tint); border-left: 4px solid var(--blue); border-radius: 6px; }
+
+  .assumptions { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .assumptions dl { margin-top: 10px; }
+  .assumptions dt { font-weight: 600; color: var(--navy-2); margin-top: 12px; }
+  .assumptions dd { margin-left: 0; max-width: 64ch; }
 
   .service { border-left: 5px solid var(--blue); }
   .service p { margin: 8px 0 18px; max-width: 60ch; }
@@ -123,15 +169,27 @@
 <header>
   <div class="wrap">
     <h1>Alat Bantu Akademik</h1>
-    <p>Hitung jumlah sampel penelitian dengan rumus Slovin, lengkap dengan langkah perhitungannya.</p>
+    <p>Hitung jumlah sampel penelitian dengan rumus Slovin, atau bandingkan dengan rumus Cochran, lengkap dengan langkah perhitungannya.</p>
   </div>
 </header>
 
 <main>
-  <!-- BAGIAN 1: KALKULATOR SLOVIN -->
+  <!-- BAGIAN 1: KALKULATOR -->
   <section aria-labelledby="judul-slovin">
-    <h2 id="judul-slovin">Kalkulator Sampel Penelitian (Rumus Slovin)</h2>
-    <p class="sub">Masukkan jumlah populasi dan pilih margin of error.</p>
+    <h2 id="judul-slovin">Kalkulator Sampel Penelitian</h2>
+    <p class="sub">Pilih mode, masukkan jumlah populasi, lalu pilih margin of error.</p>
+
+    <fieldset class="modes">
+      <legend>Mode perhitungan</legend>
+      <label class="opt">
+        <input type="radio" name="mode" value="slovin" checked>
+        <span><b>Mode 1: Slovin (Bawaan)</b><small>Hanya memakai N dan margin of error.</small></span>
+      </label>
+      <label class="opt">
+        <input type="radio" name="mode" value="bandingkan">
+        <span><b>Mode 2: Bandingkan Slovin vs. Cochran</b><small>Menambahkan tingkat kepercayaan, proporsi, dan koreksi populasi hingga.</small></span>
+      </label>
+    </fieldset>
 
     <label for="populasi">Jumlah populasi (N)</label>
     <input id="populasi" type="number" inputmode="numeric" min="1" step="1" placeholder="Contoh: 500">
@@ -143,6 +201,24 @@
       <option value="0.10">10% (populasi besar, sumber daya terbatas)</option>
     </select>
 
+    <div class="cochran-box" id="cochran-box" hidden>
+      <label for="kepercayaan">Tingkat kepercayaan (1 − α)</label>
+      <select id="kepercayaan">
+        <option value="1.645" data-level="90">90% (Z = 1,645)</option>
+        <option value="1.96" data-level="95" selected>95% (Z = 1,96)</option>
+        <option value="2.576" data-level="99">99% (Z = 2,576)</option>
+      </select>
+
+      <label for="proporsi">Proporsi populasi (p)</label>
+      <input id="proporsi" type="number" inputmode="decimal" min="0.01" max="0.99" step="0.01" value="0.5" aria-describedby="hint-p">
+      <p class="hint" id="hint-p">Isi 0,01 sampai 0,99. Nilai 0,5 menghasilkan varians maksimum p(1 − p) = 0,25, sehingga ukuran sampel paling konservatif.</p>
+
+      <label class="check" for="fpc">
+        <input id="fpc" type="checkbox" checked>
+        <span>Gunakan koreksi populasi hingga (FPC)</span>
+      </label>
+    </div>
+
     <p class="error" id="error" role="alert"></p>
 
     <div class="actions">
@@ -150,26 +226,66 @@
       <button class="btn-ghost" id="reset" type="button">Reset</button>
     </div>
 
-    <div id="result" aria-live="polite">
+    <!-- HASIL MODE 1: SLOVIN -->
+    <div class="result" id="result" aria-live="polite">
       <div class="answer">
         <small>Jumlah sampel minimal (n)</small>
         <strong id="hasil-n">0</strong> <span>responden</span>
       </div>
 
-      <button class="btn-copy" id="salin" type="button">Salin Teks untuk Bab Metodologi (Word)</button>
+      <button class="btn-copy" type="button">Salin Teks untuk Bab Metodologi (Word)</button>
 
       <div class="steps">
         <h3>Langkah perhitungan</h3>
-        <ol>
-          <li>Rumus Slovin: <span class="formula">n = N / (1 + N × e²)</span></li>
-          <li id="langkah-data"></li>
-          <li id="langkah-kuadrat"></li>
-          <li id="langkah-penyebut"></li>
-          <li id="langkah-bagi"></li>
-          <li id="langkah-bulat"></li>
-        </ol>
+        <ol id="steps-1"></ol>
       </div>
       <p class="note">Hasil dibulatkan ke atas agar jumlah sampel tidak kurang dari yang dibutuhkan. Rumus Slovin sesuai untuk populasi yang diketahui jumlahnya dan relatif homogen; sesuaikan dengan ketentuan metodologi di kampus Anda.</p>
+    </div>
+
+    <!-- HASIL MODE 2: PERBANDINGAN -->
+    <div class="result" id="result2" aria-live="polite">
+      <div class="tbl-wrap">
+        <table>
+          <caption>Perbandingan jumlah sampel minimal</caption>
+          <thead>
+            <tr><th scope="col">Pendekatan</th><th scope="col">Parameter</th><th scope="col">Hasil (n)</th></tr>
+          </thead>
+          <tbody id="tabel-body"></tbody>
+        </table>
+      </div>
+
+      <p class="diff" id="selisih"></p>
+      <p class="note warn" id="peringatan" hidden></p>
+
+      <button class="btn-copy" type="button">Salin Teks untuk Bab Metodologi (Word)</button>
+
+      <div class="steps">
+        <h3>Langkah perhitungan Slovin</h3>
+        <ol id="steps-slovin"></ol>
+      </div>
+      <div class="steps">
+        <h3>Langkah perhitungan Cochran</h3>
+        <ol id="steps-cochran"></ol>
+      </div>
+      <div class="steps" id="blok-fpc">
+        <h3>Langkah koreksi populasi hingga (FPC)</h3>
+        <ol id="steps-fpc"></ol>
+      </div>
+      <p class="note">Semua hasil dibulatkan ke atas. Untuk FPC, n₀ yang dipakai adalah n₀ yang sudah dibulatkan ke atas. Hasil Slovin dan FPC dibatasi maksimal sebesar N. Sesuaikan pilihan rumus dengan ketentuan metodologi di kampus Anda.</p>
+
+      <div class="assumptions">
+        <h3>Perbedaan Asumsi antar-Pendekatan</h3>
+        <dl>
+          <dt>Rumus Slovin</dt>
+          <dd>Hanya memakai jumlah populasi (N) dan margin of error (e). Tingkat kepercayaan dan variasi proporsi tidak dinyatakan secara eksplisit, jadi asumsi statistiknya tersirat. Hasilnya selalu bergantung pada N.</dd>
+          <dt>Rumus Cochran (n₀)</dt>
+          <dd>Dibangun dari tingkat kepercayaan (Z), proporsi populasi (p), dan margin of error (e), tanpa memakai N. Cocok untuk populasi besar atau yang jumlahnya tidak diketahui. Z yang lebih tinggi atau e yang lebih kecil menaikkan sampel.</dd>
+          <dt>Peran proporsi (p)</dt>
+          <dd>Varians p(1 − p) paling besar saat p = 0,5. Jika Anda tidak tahu proporsi sebenarnya, p = 0,5 adalah pilihan yang paling aman. Semakin p menjauhi 0,5, sampel yang dibutuhkan semakin kecil.</dd>
+          <dt>Koreksi populasi hingga (FPC)</dt>
+          <dd>Dipakai saat N diketahui dan n₀ bukan jumlah yang kecil dibandingkan N (umumnya n₀ lebih dari sekitar 5% dari N). FPC mengurangi n₀ agar sampel tidak berlebihan terhadap populasi yang terbatas.</dd>
+        </dl>
+      </div>
     </div>
   </section>
 
@@ -182,28 +298,33 @@
   </section>
 </main>
 
-<footer>Alat bantu akademik · Rumus Slovin</footer>
+<footer>Alat bantu akademik · Rumus Slovin &amp; Cochran</footer>
 
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var fmt = new Intl.NumberFormat("id-ID");
   var fmtDec = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 4 });
+  var fmtLong = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 6 });
 
   var teksMetodologi = "";
   var timerSalin = null;
   var labelSalin = "Salin Teks untuk Bab Metodologi (Word)";
+  var tombolSalin = document.querySelectorAll(".btn-copy");
 
+  /* ---------- Salin ke clipboard ---------- */
   function resetTombolSalin() {
     clearTimeout(timerSalin);
-    $("salin").textContent = labelSalin;
-    $("salin").classList.remove("done");
+    tombolSalin.forEach(function (b) {
+      b.textContent = labelSalin;
+      b.classList.remove("done");
+    });
   }
 
-  function tampilkanTersalin() {
+  function tampilkanTersalin(btn) {
     clearTimeout(timerSalin);
-    $("salin").textContent = "Tersalin! Silakan Paste di Word";
-    $("salin").classList.add("done");
+    btn.textContent = "Tersalin! Silakan Paste di Word";
+    btn.classList.add("done");
     timerSalin = setTimeout(resetTombolSalin, 2000);
   }
 
@@ -222,58 +343,243 @@
     return ok;
   }
 
-  function salin() {
+  function salin(btn) {
     if (!teksMetodologi) return;
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(teksMetodologi).then(tampilkanTersalin, function () {
-        if (salinCadangan(teksMetodologi)) tampilkanTersalin();
+      navigator.clipboard.writeText(teksMetodologi).then(function () {
+        tampilkanTersalin(btn);
+      }, function () {
+        if (salinCadangan(teksMetodologi)) tampilkanTersalin(btn);
       });
     } else if (salinCadangan(teksMetodologi)) {
-      tampilkanTersalin();
+      tampilkanTersalin(btn);
     }
   }
 
-  function hitung() {
-    var N = Number($("populasi").value);
-    var e = Number($("moe").value);
-    var err = $("error");
-    err.textContent = "";
+  /* ---------- Util ---------- */
+  function li(html) { return "<li>" + html + "</li>"; }
+  function isiList(id, arr) { $(id).innerHTML = arr.map(li).join(""); }
+  function bulatAtas(x, maks) {
+    var r = Math.ceil(x - 1e-9);
+    return typeof maks === "number" ? Math.min(r, maks) : r;
+  }
+  function modeAktif() { return document.querySelector('input[name="mode"]:checked').value; }
+  function sembunyikanHasil() {
+    $("result").classList.remove("show");
+    $("result2").classList.remove("show");
+  }
 
-    if (!$("populasi").value || !Number.isInteger(N) || N < 1) {
-      $("result").classList.remove("show");
-      err.textContent = "Masukkan jumlah populasi berupa bilangan bulat positif.";
-      return;
-    }
-
+  /* ---------- Langkah Slovin (dipakai kedua mode) ---------- */
+  function langkahSlovin(N, e, persen) {
     var e2 = e * e;
     var penyebut = 1 + N * e2;
     var n = N / penyebut;
-    var nBulat = Math.min(Math.ceil(n - 1e-9), N);
-    var persen = Math.round(e * 100);
-
-    teksMetodologi = "Berdasarkan rumus Slovin dengan jumlah populasi (N) sebesar " + fmt.format(N) +
-      " dan tingkat kesalahan (margin of error) sebesar " + persen + "%, maka diperoleh jumlah sampel minimal sebanyak " +
-      fmt.format(nBulat) + " responden (dibulatkan dari " + fmtDec.format(n) + ").";
-    resetTombolSalin();
-
-    $("hasil-n").textContent = fmt.format(nBulat);
-    $("langkah-data").innerHTML = "Diketahui: N = <b>" + fmt.format(N) + "</b> dan e = <b>" + persen + "%</b> = <b>" + e + "</b>";
-    $("langkah-kuadrat").innerHTML = "Kuadratkan e: e² = " + e + " × " + e + " = <code>" + fmtDec.format(e2) + "</code>";
-    $("langkah-penyebut").innerHTML = "Hitung penyebut: 1 + (" + fmt.format(N) + " × " + fmtDec.format(e2) + ") = 1 + " + fmtDec.format(N * e2) + " = <code>" + fmtDec.format(penyebut) + "</code>";
-    $("langkah-bagi").innerHTML = "Bagi: n = " + fmt.format(N) + " / " + fmtDec.format(penyebut) + " = <code>" + fmtDec.format(n) + "</code>";
-    $("langkah-bulat").innerHTML = "Bulatkan ke atas: n = <b>" + fmt.format(nBulat) + "</b> responden";
-    $("result").classList.add("show");
+    var nBulat = bulatAtas(n, N);
+    return {
+      n: n,
+      nBulat: nBulat,
+      persen: persen,
+      langkah: [
+        'Rumus Slovin: <span class="formula">n = N / (1 + N × e²)</span>',
+        "Diketahui: N = <b>" + fmt.format(N) + "</b> dan e = <b>" + persen + "%</b> = <b>" + fmtDec.format(e) + "</b>",
+        "Kuadratkan e: e² = " + fmtDec.format(e) + " × " + fmtDec.format(e) + " = <code>" + fmtDec.format(e2) + "</code>",
+        "Hitung penyebut: 1 + (" + fmt.format(N) + " × " + fmtDec.format(e2) + ") = 1 + " + fmtDec.format(N * e2) + " = <code>" + fmtDec.format(penyebut) + "</code>",
+        "Bagi: n = " + fmt.format(N) + " / " + fmtDec.format(penyebut) + " = <code>" + fmtDec.format(n) + "</code>",
+        "Bulatkan ke atas: n = <b>" + fmt.format(nBulat) + "</b> responden"
+      ]
+    };
   }
 
+  /* ---------- Hitung ---------- */
+  function hitung() {
+    var err = $("error");
+    err.textContent = "";
+
+    var N = Number($("populasi").value);
+    var e = Number($("moe").value);
+    var persen = Math.round(e * 100);
+    var mode = modeAktif();
+
+    if (!$("populasi").value || !Number.isInteger(N) || N < 1) {
+      sembunyikanHasil();
+      err.textContent = "Masukkan jumlah populasi berupa bilangan bulat positif.";
+      return;
+    }
+    if (!(e > 0)) {
+      sembunyikanHasil();
+      err.textContent = "Margin of error (e) harus lebih besar dari 0.";
+      return;
+    }
+
+    var s = langkahSlovin(N, e, persen);
+
+    /* ----- Mode 1: Slovin ----- */
+    if (mode === "slovin") {
+      teksMetodologi = "Berdasarkan rumus Slovin dengan jumlah populasi (N) sebesar " + fmt.format(N) +
+        " dan tingkat kesalahan (margin of error) sebesar " + persen + "%, maka diperoleh jumlah sampel minimal sebanyak " +
+        fmt.format(s.nBulat) + " responden (dibulatkan dari " + fmtDec.format(s.n) + ").";
+      resetTombolSalin();
+
+      $("hasil-n").textContent = fmt.format(s.nBulat);
+      isiList("steps-1", s.langkah);
+      sembunyikanHasil();
+      $("result").classList.add("show");
+      return;
+    }
+
+    /* ----- Mode 2: Bandingkan Slovin vs Cochran ----- */
+    var pRaw = $("proporsi").value;
+    var p = Number(pRaw);
+    if (pRaw === "" || isNaN(p) || p < 0.01 || p > 0.99) {
+      sembunyikanHasil();
+      err.textContent = "Proporsi populasi (p) harus berupa angka antara 0,01 dan 0,99.";
+      return;
+    }
+
+    var selZ = $("kepercayaan");
+    var Z = Number(selZ.value);
+    var level = selZ.options[selZ.selectedIndex].getAttribute("data-level");
+    var pakaiFpc = $("fpc").checked;
+
+    var e2 = e * e;
+    var z2 = Z * Z;
+    var varians = p * (1 - p);
+    var pembilang = z2 * varians;
+    var n0Raw = pembilang / e2;
+    var n0 = bulatAtas(n0Raw);
+
+    var fpcSel, fpcDen, nfRaw = 0, nf = 0;
+    if (pakaiFpc) {
+      fpcSel = (n0 - 1) / N;
+      fpcDen = 1 + fpcSel;
+      nfRaw = n0 / fpcDen;
+      nf = bulatAtas(nfRaw, N);
+    }
+
+    var cochranAkhir = pakaiFpc ? nf : n0;
+    var selisih = cochranAkhir - s.nBulat;
+
+    // Tabel perbandingan
+    var baris = "";
+    baris += '<tr><th scope="row">Slovin</th><td>N = ' + fmt.format(N) + "; e = " + persen + '%</td><td class="num">' +
+      fmt.format(s.nBulat) + "<small>dari " + fmtDec.format(s.n) + "</small></td></tr>";
+    baris += '<tr><th scope="row">Cochran dasar (n₀)</th><td>Z = ' + fmtDec.format(Z) + " (" + level + "%); p = " +
+      fmtDec.format(p) + "; e = " + persen + '%</td><td class="num">' + fmt.format(n0) + "<small>dari " + fmtDec.format(n0Raw) + "</small></td></tr>";
+    if (pakaiFpc) {
+      baris += '<tr><th scope="row">Cochran + FPC</th><td>n₀ = ' + fmt.format(n0) + "; N = " + fmt.format(N) +
+        '</td><td class="num">' + fmt.format(nf) + "<small>dari " + fmtDec.format(nfRaw) + "</small></td></tr>";
+    }
+    $("tabel-body").innerHTML = baris;
+
+    // Ringkasan selisih
+    var namaC = pakaiFpc ? "Cochran dengan FPC" : "Cochran dasar";
+    if (selisih > 0) {
+      $("selisih").textContent = namaC + " menghasilkan " + fmt.format(selisih) + " responden lebih banyak daripada Slovin.";
+    } else if (selisih < 0) {
+      $("selisih").textContent = namaC + " menghasilkan " + fmt.format(Math.abs(selisih)) + " responden lebih sedikit daripada Slovin.";
+    } else {
+      $("selisih").textContent = namaC + " menghasilkan jumlah sampel yang sama dengan Slovin.";
+    }
+
+    // Peringatan bila n0 melebihi N dan FPC nonaktif
+    var warn = $("peringatan");
+    if (!pakaiFpc && n0 > N) {
+      warn.textContent = "Catatan: n₀ (" + fmt.format(n0) + ") melebihi jumlah populasi (N = " + fmt.format(N) +
+        "). Aktifkan FPC agar jumlah sampel tidak melebihi populasi.";
+      warn.hidden = false;
+    } else {
+      warn.hidden = true;
+      warn.textContent = "";
+    }
+
+    // Langkah-langkah
+    isiList("steps-slovin", s.langkah);
+    isiList("steps-cochran", [
+      'Rumus Cochran: <span class="formula">n₀ = (Z² × p × (1 − p)) / e²</span>',
+      "Diketahui: Z = <b>" + fmtDec.format(Z) + "</b> (tingkat kepercayaan " + level + "%), p = <b>" + fmtDec.format(p) +
+        "</b>, e = <b>" + persen + "%</b> = <b>" + fmtDec.format(e) + "</b>",
+      "Kuadratkan Z: Z² = " + fmtDec.format(Z) + " × " + fmtDec.format(Z) + " = <code>" + fmtLong.format(z2) + "</code>",
+      "Hitung varians: p × (1 − p) = " + fmtDec.format(p) + " × " + fmtDec.format(1 - p) + " = <code>" + fmtLong.format(varians) + "</code>",
+      "Hitung pembilang: Z² × p × (1 − p) = " + fmtLong.format(z2) + " × " + fmtLong.format(varians) + " = <code>" + fmtLong.format(pembilang) + "</code>",
+      "Kuadratkan e: e² = " + fmtDec.format(e) + " × " + fmtDec.format(e) + " = <code>" + fmtDec.format(e2) + "</code>",
+      "Bagi: n₀ = " + fmtLong.format(pembilang) + " / " + fmtDec.format(e2) + " = <code>" + fmtDec.format(n0Raw) + "</code>",
+      "Bulatkan ke atas: n₀ = <b>" + fmt.format(n0) + "</b> responden"
+    ]);
+
+    if (pakaiFpc) {
+      $("blok-fpc").hidden = false;
+      isiList("steps-fpc", [
+        'Rumus FPC: <span class="formula">n = n₀ / (1 + (n₀ − 1) / N)</span>',
+        "Diketahui: n₀ = <b>" + fmt.format(n0) + "</b> (sudah dibulatkan) dan N = <b>" + fmt.format(N) + "</b>",
+        "Hitung (n₀ − 1) / N = " + fmt.format(n0 - 1) + " / " + fmt.format(N) + " = <code>" + fmtLong.format(fpcSel) + "</code>",
+        "Hitung penyebut: 1 + " + fmtLong.format(fpcSel) + " = <code>" + fmtLong.format(fpcDen) + "</code>",
+        "Bagi: n = " + fmt.format(n0) + " / " + fmtLong.format(fpcDen) + " = <code>" + fmtDec.format(nfRaw) + "</code>",
+        "Bulatkan ke atas (maksimal N): n = <b>" + fmt.format(nf) + "</b> responden"
+      ]);
+    } else {
+      $("blok-fpc").hidden = true;
+      $("steps-fpc").innerHTML = "";
+    }
+
+    // Teks metodologi mode perbandingan
+    var teks = "Penentuan ukuran sampel dilakukan dengan membandingkan rumus Slovin dan rumus Cochran. " +
+      "Berdasarkan rumus Slovin dengan jumlah populasi (N) sebesar " + fmt.format(N) +
+      " dan tingkat kesalahan (margin of error) sebesar " + persen + "%, diperoleh jumlah sampel minimal sebanyak " +
+      fmt.format(s.nBulat) + " responden (dibulatkan dari " + fmtDec.format(s.n) + "). " +
+      "Berdasarkan rumus Cochran dengan tingkat kepercayaan " + level + "% (Z = " + fmtDec.format(Z) +
+      "), proporsi populasi (p) sebesar " + fmtDec.format(p) + ", dan tingkat kesalahan sebesar " + persen +
+      "%, diperoleh jumlah sampel awal (n₀) sebanyak " + fmt.format(n0) + " responden (dibulatkan dari " + fmtDec.format(n0Raw) + ")";
+    if (pakaiFpc) {
+      teks += ". Setelah dikoreksi dengan koreksi populasi hingga (finite population correction) untuk populasi sebesar " +
+        fmt.format(N) + ", diperoleh jumlah sampel sebanyak " + fmt.format(nf) + " responden (dibulatkan dari " + fmtDec.format(nfRaw) + "). ";
+    } else {
+      teks += ", tanpa koreksi populasi hingga. ";
+    }
+    teks += "Rumus Slovin hanya mempertimbangkan jumlah populasi dan tingkat kesalahan, sedangkan rumus Cochran juga mempertimbangkan " +
+      "tingkat kepercayaan dan variasi proporsi populasi (p(1 − p) = " + fmtDec.format(varians) + ").";
+    teksMetodologi = teks;
+    resetTombolSalin();
+
+    sembunyikanHasil();
+    $("result2").classList.add("show");
+  }
+
+  /* ---------- Event ---------- */
   $("hitung").addEventListener("click", hitung);
-  $("salin").addEventListener("click", salin);
+  tombolSalin.forEach(function (b) {
+    b.addEventListener("click", function () { salin(b); });
+  });
   $("populasi").addEventListener("keydown", function (ev) { if (ev.key === "Enter") hitung(); });
-  $("moe").addEventListener("change", function () { if ($("result").classList.contains("show")) hitung(); });
+  $("proporsi").addEventListener("keydown", function (ev) { if (ev.key === "Enter") hitung(); });
+
+  function adaHasil() {
+    return $("result").classList.contains("show") || $("result2").classList.contains("show");
+  }
+  function hitungUlangBilaAda() { if (adaHasil()) hitung(); }
+
+  $("moe").addEventListener("change", hitungUlangBilaAda);
+  $("kepercayaan").addEventListener("change", hitungUlangBilaAda);
+  $("fpc").addEventListener("change", hitungUlangBilaAda);
+  $("proporsi").addEventListener("change", hitungUlangBilaAda);
+
+  document.querySelectorAll('input[name="mode"]').forEach(function (r) {
+    r.addEventListener("change", function () {
+      $("cochran-box").hidden = modeAktif() === "slovin";
+      $("error").textContent = "";
+      if (adaHasil()) hitung();
+    });
+  });
+
   $("reset").addEventListener("click", function () {
     $("populasi").value = "";
     $("moe").value = "0.05";
+    $("kepercayaan").value = "1.96";
+    $("proporsi").value = "0.5";
+    $("fpc").checked = true;
+    document.querySelector('input[name="mode"][value="slovin"]').checked = true;
+    $("cochran-box").hidden = true;
     $("error").textContent = "";
-    $("result").classList.remove("show");
+    sembunyikanHasil();
     teksMetodologi = "";
     resetTombolSalin();
     $("populasi").focus();
